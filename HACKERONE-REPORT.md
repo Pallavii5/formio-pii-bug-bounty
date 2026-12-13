@@ -2,7 +2,7 @@
 
 **Program / asset:** Form.io — wildcard `*.form.io`
 **Severity:** High — CVSS 3.1 `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` = **7.5**
-**Researcher:** [Pallavii5](https://github.com/Pallavii5)
+**Researchers:** [Pallavii5](https://github.com/Pallavii5), Palalvi
 **Date:** 2026-12-13
 
 ---

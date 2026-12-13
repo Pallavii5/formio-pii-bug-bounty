@@ -10,7 +10,7 @@
 | **Program / scope** | Form.io bug bounty — wildcard `*.form.io` (all subdomains) |
 | **Affected class** | Broken access control → sensitive data exposure (CWE-200 / CWE-359) |
 | **Severity** | **High** — CVSS 3.1 `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` = **7.5** |
-| **Researcher** | [Pallavii5](https://github.com/Pallavii5) |
+| **Researchers** | [Pallavii5](https://github.com/Pallavii5), Palalvi |
 | **Date** | 2026-12-13 |
 | **Status** | Ready to submit |
 | **Evidence** | [`evidence/`](evidence/) · [`poc.sh`](poc.sh) |
@@ -18,6 +18,8 @@
 ---
 
 > 📄 **Submission-ready version (HackerOne quality format):** [HACKERONE-REPORT.md](HACKERONE-REPORT.md)
+> 🖼 **Illustrated draft (all screenshots + PoC images):** [DRAFT-REPORT.md](DRAFT-REPORT.md)
+> 🔬 **Technical analysis (what happened / root cause / request flow):** [TECHNICAL-REPORT.md](TECHNICAL-REPORT.md)
 
 ## 1. Quick links — see the data directly
 
