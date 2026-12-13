@@ -17,7 +17,7 @@
 
 ---
 
-> 📄 **Submission-ready version (HackerOne quality format):** [HACKERONE-REPORT.md](HACKERONE-REPORT.md)
+> 🏆 **Final submission report — Critical PII leak, all screenshots + bounty request:** [HACKERONE-REPORT.md](HACKERONE-REPORT.md)
 > 🖼 **Illustrated draft (all screenshots + PoC images):** [DRAFT-REPORT.md](DRAFT-REPORT.md)
 > 🔬 **Technical analysis (what happened / root cause / request flow):** [TECHNICAL-REPORT.md](TECHNICAL-REPORT.md)
 
