@@ -1,0 +1,177 @@
+Subject: Security Report — 5,700+ PII records exposed to unauthenticated users on *.form.io
+
+To: security@form.io
+
+Hello Form.io Security Team,
+
+I am reporting an access-control issue affecting tenant projects under the
+*.form.io wildcard: unauthenticated visitors can list form submissions and
+receive full records. I confirmed 5,706+ records across four tenants,
+including 5,601 City of San Francisco staff health-screening records.
+
+Severity: High
+CVSS 3.1: AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N = 7.5
+Class: Broken access control / sensitive data exposure (CWE-200, CWE-359)
+
+All requests below are plain GETs with no account, cookie, token or header.
+
+------------------------------------------------------------------
+1. AFFECTED ASSETS AND DIRECT URLS
+------------------------------------------------------------------
+
+1) sfds.form.io — staff health screening — 5,601 records
+   https://sfds.form.io/checkyourhealthforcitystaffv2/submission?limit=1000
+   Fields: first/last name, employee number, department, division, work
+   location/floor, health-clearance status ("cleartowork").
+
+2) sfds.form.io — cannabis grant applicants — 91 records
+   https://sfds.form.io/cannabisgrantapplication/submission?limit=100
+   Fields: applicant name, email, phone, business name/address, ownership %,
+   tax number, licence types, rent/financial plans.
+
+3) sfds.form.io — vaccine signups — 2 records
+   https://sfds.form.io/vaccine-signups/submission
+   Fields: name, email, phone, job, ZIP, age, COVID risk answers, insurance.
+
+4) s9.form.io — users / orders — 5 records
+   https://s9.form.io/s9demouserform/submission
+   https://s9.form.io/cpuserform/submission
+   https://s9.form.io/hoereports/submission
+   https://s9.form.io/hoe/order/submission
+   Fields: names, emails, customer address/phone, Google Drive/Airtable IDs.
+
+5) nufsmbsa.form.io — lab PI database — 4 records
+   https://nufsmbsa.form.io/bsalabdatabase/submission
+   Fields: PI name/email, department, building/room, research administrators,
+   internal chart strings.
+
+6) carelogic.form.io — users — 3 records
+   https://carelogic.form.io/user/submission
+   Fields: user email addresses.
+
+Public access documents that expose the rules:
+   https://sfds.form.io/access
+   https://s9.form.io/access
+   https://nufsmbsa.form.io/access
+   https://carelogic.form.io/access
+
+------------------------------------------------------------------
+2. ROOT CAUSE
+------------------------------------------------------------------
+
+Each form's Submission Access "Read All" entry includes the project's
+Anonymous role. Example from sfds.form.io:
+
+   {"type":"read_all","roles":["5e6febe6392a754cb3cf954d"]}
+
+Requests without a JWT are treated as anonymous and receive that role, so
+GET /{form}/submission returns every record. Because /access is public and
+publishes the rule, the affected forms are easy to discover.
+
+------------------------------------------------------------------
+3. STEPS TO REPRODUCE
+------------------------------------------------------------------
+
+1. Confirm the anonymous role:
+   https://sfds.form.io/access
+   -> {"_id":"5e6febe6392a754cb3cf954d","title":"Anonymous","default":true}
+
+2. Open the health-screening submissions:
+   https://sfds.form.io/checkyourhealthforcitystaffv2/submission?limit=3
+   -> HTTP 200 with full records, e.g. Guevara / Steve, employee 210510,
+      dpwGsaPublicWorks, Division of Survey, "49SVN 3rd Floor",
+      cleartowork: "yes".
+
+3. Confirm the count (limit caps at 1000; page with skip):
+   ?limit=1000&skip=0 ... skip=5000
+   -> 1000 + 1000 + 1000 + 1000 + 1000 + 601 = 5,601 records.
+
+4. Open the other endpoints listed in section 1.
+
+5. Optionally open a single record:
+   https://sfds.form.io/checkyourhealthforcitystaffv2/submission/608326073aaba79d425bebfe
+   -> HTTP 200.
+
+No authentication is sent at any step.
+
+------------------------------------------------------------------
+4. EXPECTED VS ACTUAL
+------------------------------------------------------------------
+
+Expected: submissions on a data-collection form should require the configured
+role (e.g. Authenticated), or anonymous requests should receive 401 / a
+reduced public projection.
+
+Actual: anonymous GET /{form}/submission returns 200 with every submission
+and all fields, including employee numbers and health-clearance status.
+
+------------------------------------------------------------------
+5. IMPACT
+------------------------------------------------------------------
+
+- 5,601 employees: names, employee numbers, departments, divisions, work
+  locations, health-clearance status.
+- 91 cannabis applicants: names, emails, phones, business addresses, tax
+  numbers, financial plans.
+- Vaccine signups: health-risk answers and insurance carriers.
+- University lab data: PI emails, rooms, internal chart strings.
+- s9/CareLogic: user names, emails, customer orders.
+- No authentication is required, so the data can be harvested in bulk in
+  minutes and joined with other datasets for phishing, spam or identity
+  correlation. Employee health data is sensitive under CCPA/CPRA and GDPR
+  where applicable.
+
+------------------------------------------------------------------
+6. EVIDENCE
+------------------------------------------------------------------
+
+Full report, raw JSON evidence and a runnable PoC:
+   https://github.com/Pallavii5/formio-pii-bug-bounty
+
+Submission-ready report (HackerOne quality format):
+   https://github.com/Pallavii5/formio-pii-bug-bounty/blob/main/HACKERONE-REPORT.md
+
+Runnable PoC:
+   https://github.com/Pallavii5/formio-pii-bug-bounty/blob/main/poc.sh
+
+Sample record permalinks (all HTTP 200, no auth):
+   https://sfds.form.io/checkyourhealthforcitystaffv2/submission/608326073aaba79d425bebfe
+   https://sfds.form.io/cannabisgrantapplication/submission/5f88b277658daf0eeab36c0f
+   https://sfds.form.io/vaccine-signups/submission/600b1169dc7abd2f078518bc
+   https://s9.form.io/s9demouserform/submission/5dfd35bc6c404f2596e2ac9e
+   https://nufsmbsa.form.io/bsalabdatabase/submission/61927913dce533363a5ca363
+   https://carelogic.form.io/user/submission/5d08dd020952e421e0f41240
+
+------------------------------------------------------------------
+7. SUGGESTED REMEDIATION
+------------------------------------------------------------------
+
+1. Per form: Form.io builder -> Form -> Access -> Submissions -> Read All ->
+   replace Anonymous with Authenticated (or a specific role). Keep Read Own
+   if users should see their own submissions.
+
+2. Via API:
+   GET  https://sfds.form.io/form/<FORM_ID>          (as project admin)
+   PUT  https://sfds.form.io/form/<FORM_ID>
+        set submissionAccess read_all roles to [<AUTHENTICATED_ROLE_ID>]
+
+3. Verify: the same anonymous URL should return 401 and /access should no
+   longer list the anonymous role under read_all.
+
+4. Interim mitigation: minimise fields on public forms (drop employee
+   number/room/phone/financial fields), or split public lookup data from
+   private records.
+
+------------------------------------------------------------------
+8. TIMELINE
+------------------------------------------------------------------
+
+2026-12-12  Issue discovered during wildcard recon (*.form.io)
+2026-12-13  Counts and evidence confirmed; report prepared
+2026-12-13  Report sent
+
+I am happy to provide additional evidence or coordinate on disclosure.
+
+Best regards,
+Pallavii5
+contact@hexasentra.com
