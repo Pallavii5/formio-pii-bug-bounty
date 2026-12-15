@@ -17,6 +17,7 @@
 
 ---
 
+ > 🔐 **Platform bug — 2FA bypass via password-reset token:** [platform-2fa/README.md](platform-2fa/README.md)
 > 🏆 **Final submission report — Critical PII leak, all screenshots + bounty request:** [HACKERONE-REPORT.md](HACKERONE-REPORT.md)
 > 🖼 **Illustrated draft (all screenshots + PoC images):** [DRAFT-REPORT.md](DRAFT-REPORT.md)
 > 🔬 **Technical analysis (what happened / root cause / request flow):** [TECHNICAL-REPORT.md](TECHNICAL-REPORT.md)
