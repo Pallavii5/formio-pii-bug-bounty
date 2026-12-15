@@ -1,0 +1,10 @@
+{
+ "user": {
+  "_id": "6b1d4ca9f5d892cfb7f79c78"
+ },
+ "iss": "https://api.form.io",
+ "sub": "6b1d4ca9f5d892cfb7f79c78",
+ "jti": "6b21966a41b2008c8c53a8de",
+ "iat": 1797363306,
+ "exp": 1797370506
+}
